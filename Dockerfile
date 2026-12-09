@@ -1,13 +1,9 @@
 # ============================================
 # Build stage
 # ============================================
-FROM node:26.12.1-alpine AS builder
-
-RUN npm install -g bun@latest
-
+FROM oven/bun:1-alpine AS builder
 WORKDIR /app
 
-# 构建时固定的环境变量
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     UPTIME_KUMA_URLS= \
@@ -20,34 +16,30 @@ ENV NODE_ENV=production \
     KUMA_MIERU_ICON="" \
     ALLOW_EMBEDDING=false
 
-# 复制依赖文件
 COPY package.json bun.lock ./
-COPY scripts ./scripts
-COPY utils ./utils
+COPY apps/web/package.json ./apps/web/
+COPY apps/docs/package.json ./apps/docs/
+COPY packages/theme/package.json ./packages/theme/
+COPY packages/tsconfig/package.json ./packages/tsconfig/
 
-# 使用 Bun 安装依赖
-RUN set -e && \
-    echo "Installing dependencies..." && \
-    bun install --frozen-lockfile || { echo "Failed to install dependencies"; exit 1; }
+RUN bun install --frozen-lockfile --filter @kuma-mieru/web
 
-# 复制源代码
 COPY . .
 
-# 使用 Node.js 构建应用
-RUN set -e && \
-    echo "Starting build process..." && \
-    bun run generate && \
-    npx next build || { echo "Build failed"; exit 1; }
-
-
+RUN bun run --cwd apps/web build && \
+    mkdir -p apps/web/dist-runtime && \
+    bun build --target=bun --minify apps/web/scripts/generate-config.ts --outfile apps/web/dist-runtime/generate-config.mjs && \
+    bun build --target=bun --minify apps/web/scripts/generate-image-domains.ts --outfile apps/web/dist-runtime/generate-image-domains.mjs && \
+    bun build --target=bun --minify apps/web/scripts/banner.ts --outfile apps/web/dist-runtime/banner.mjs && \
+    bun build --target=bun --minify apps/web/server/bun-gateway.ts --outfile apps/web/dist-runtime/bun-gateway.mjs && \
+    bun build --target=bun --minify apps/web/server/start-docker.ts --outfile apps/web/dist-runtime/start-docker.mjs
 
 # ============================================
-# Runtime stage
+# Runtime stage (Bun + Hono Zero-Copy Gateway + Next.js Standalone)
 # ============================================
-FROM node:26.12.1-alpine
+FROM oven/bun:1-alpine
 WORKDIR /app
 
-# 运行时的所有 ARG 和 ENV 配置
 ARG PORT=3000
 ARG HOSTNAME="0.0.0.0"
 ARG NODE_ENV=production
@@ -76,39 +68,27 @@ ENV PORT=${PORT} \
     KUMA_MIERU_DESCRIPTION=${KUMA_MIERU_DESCRIPTION} \
     KUMA_MIERU_ICON=${KUMA_MIERU_ICON} \
     ALLOW_EMBEDDING=${ALLOW_EMBEDDING} \
-    IS_DOCKER=${IS_DOCKER} \
-    PATH="$PATH:/app/node_modules/.bin"
+    IS_DOCKER=${IS_DOCKER}
 
-# 安装运行时需要的工具（healthcheck 用）
 RUN apk add --no-cache curl dumb-init && \
     addgroup -g 1001 -S nodejs && \
     adduser -S nextjs -u 1001 && \
     chown -R nextjs:nodejs /app
 
-# 切换到非 root 用户
 USER nextjs
 
-# 创建最小化的 package.json 只包含运行时依赖
-# 包括 serverExternalPackages 声明的包：sharp, cheerio
-# 以及 generate 脚本需要的：zod, json5, dotenv, chalk
-# tsx 用于运行 TypeScript 启动脚本（替代 Bun，避免 AVX2 指令集兼容性问题）
-RUN npm install --prefer-online --omit=dev sharp cheerio zod json5 dotenv chalk tsx
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone/ ./
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/public ./apps/web/public
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/config ./apps/web/config
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/dist-runtime ./apps/web/dist-runtime
 
-# 从 builder 复制构建产物（standalone 输出）
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone/ ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=builder --chown=nextjs:nodejs /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/config ./config
-COPY --from=builder --chown=nextjs:nodejs /app/scripts ./scripts
-COPY --from=builder --chown=nextjs:nodejs /app/utils ./utils
+WORKDIR /app/apps/web
 
 EXPOSE ${PORT}
 
-# Healthcheck 配置
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
     CMD curl -f http://localhost:${PORT}/api/health || exit 1
 
-# 使用 dumb-init 作为 PID 1，正确处理信号
-# 使用 tsx 运行 TypeScript 启动脚本，使用 Node.js 运行 standalone 服务器
 ENTRYPOINT ["/usr/bin/dumb-init", "--"]
-CMD ["sh", "-c", "tsx scripts/generate-config.ts && tsx scripts/generate-image-domains.ts && tsx scripts/banner.ts && exec node server.js"]
+CMD ["bun", "dist-runtime/start-docker.mjs"]
