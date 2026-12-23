@@ -18,7 +18,7 @@
   <a href="#빠른-시작">빠른 시작</a>　<a href="https://alice39s.github.io/kuma-mieru/ko/guides/faq/">자주 묻는 질문</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/ko/">문서&nbsp;↗</a></strong>
 </p>
 
-## 주제별 가이드(영어)
+## 주제별 가이드
 
 <p align="center">
   <a href="https://alice39s.github.io/kuma-mieru/ko/configuration/uptime-kuma/"><img src="docs/readme/ko/connect.svg" width="268" alt="Uptime Kuma 연결에 필요한 공개 상태 페이지 URL을 확인합니다."></a> 
@@ -42,3 +42,5 @@ docker run -d \
 [Docker Compose](https://alice39s.github.io/kuma-mieru/ko/deploy/docker/) · [이미지 태그](https://alice39s.github.io/kuma-mieru/ko/guides/versioning/) · [개발에 참여하기](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
 [![문서 읽기](docs/readme/ko/docs.svg)](https://alice39s.github.io/kuma-mieru/ko/)
+
+[![Crowdin 번역 진행률](https://raw.githubusercontent.com/Alice39s/kuma-mieru/badges/crowdin-ko.svg)](https://crowdin.com/project/kuma-mieru)

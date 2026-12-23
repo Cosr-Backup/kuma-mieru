@@ -13,6 +13,10 @@ const messageLoaders: Record<Locale, () => Promise<{ default: Messages }>> = {
   'ru-RU': () => import('../../messages/ru-RU.json'),
   'fr-FR': () => import('../../messages/fr-FR.json'),
   'pt-BR': () => import('../../messages/pt-BR.json'),
+  'ar-SA': () => import('../../messages/ar-SA.json'),
+  'es-ES': () => import('../../messages/es-ES.json'),
+  'hi-IN': () => import('../../messages/hi-IN.json'),
+  'de-DE': () => import('../../messages/de-DE.json'),
 };
 
 export function hasMessages(locale: string): locale is Locale {

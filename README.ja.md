@@ -18,7 +18,7 @@
   <a href="#クイックスタート">クイックスタート</a>　<a href="https://alice39s.github.io/kuma-mieru/ja/guides/faq/">よくある質問</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/ja/">ドキュメント&nbsp;↗</a></strong>
 </p>
 
-## 目的別ガイド（英語）
+## 目的別ガイド
 
 <p align="center">
   <a href="https://alice39s.github.io/kuma-mieru/ja/configuration/uptime-kuma/"><img src="docs/readme/ja/connect.svg" width="268" alt="Uptime Kuma との連携。公開ステータスページの URL を取得します。"></a> 
@@ -42,3 +42,5 @@ docker run -d \
 [Docker Compose](https://alice39s.github.io/kuma-mieru/ja/deploy/docker/) · [イメージタグ](https://alice39s.github.io/kuma-mieru/ja/guides/versioning/) · [開発への参加](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
 [![ドキュメントを読む](docs/readme/ja/docs.svg)](https://alice39s.github.io/kuma-mieru/ja/)
+
+[![Crowdin 翻訳進捗](https://raw.githubusercontent.com/Alice39s/kuma-mieru/badges/crowdin-ja.svg)](https://crowdin.com/project/kuma-mieru)

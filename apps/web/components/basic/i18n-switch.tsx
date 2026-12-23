@@ -12,11 +12,15 @@ import {
 import {
   FlagBr,
   FlagCn,
+  FlagDe,
+  FlagEs,
   FlagFr,
   FlagHk,
+  FlagIn,
   FlagJp,
   FlagKr,
   FlagRu,
+  FlagSa,
   FlagTw,
   FlagUs,
 } from '@sankyu/react-circle-flags';
@@ -36,6 +40,10 @@ const flagComponents: Record<string, React.ComponentType<{ width?: number; heigh
   KR: FlagKr,
   RU: FlagRu,
   FR: FlagFr,
+  SA: FlagSa,
+  ES: FlagEs,
+  IN: FlagIn,
+  DE: FlagDe,
 };
 
 export const I18NSwitch = () => {

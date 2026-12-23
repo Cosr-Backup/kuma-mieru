@@ -5,7 +5,7 @@ import { Footer } from '@/components/Footer';
 import { KumaMark } from '@/components/basic/KumaMark';
 import { ErrorStackTrace } from '@/components/error/ErrorStackTrace';
 import enUS from '@/messages/en-US.json';
-import { defaultLocale, locales, type Locale } from '@/utils/i18n/config';
+import { defaultLocale, getLocaleDirection, locales, type Locale } from '@/utils/i18n/config';
 import { loadMessages } from '@/utils/i18n/messages';
 import { resolveLocaleFromCandidates } from '@/utils/i18n/resolve-locale';
 import { kumaIcon } from '@/utils/kuma-icon';
@@ -19,11 +19,15 @@ import {
 import {
   FlagBr,
   FlagCn,
+  FlagDe,
+  FlagEs,
   FlagFr,
   FlagHk,
+  FlagIn,
   FlagJp,
   FlagKr,
   FlagRu,
+  FlagSa,
   FlagTw,
   FlagUs,
 } from '@sankyu/react-circle-flags';
@@ -41,6 +45,10 @@ const flagComponents: Record<string, React.ComponentType<{ width?: number; heigh
   KR: FlagKr,
   RU: FlagRu,
   FR: FlagFr,
+  SA: FlagSa,
+  ES: FlagEs,
+  IN: FlagIn,
+  DE: FlagDe,
 };
 
 const subscribeToLanguageChange = (onLanguageChange: () => void) => {
@@ -196,7 +204,7 @@ export default function GlobalError({ error, reset }: { error: Error; reset: () 
   );
 
   return (
-    <html lang={lang} className={isDark ? 'dark' : undefined}>
+    <html lang={lang} dir={getLocaleDirection(lang)} className={isDark ? 'dark' : undefined}>
       <head>
         <link rel="icon" href={kumaIcon('down')} />
       </head>
