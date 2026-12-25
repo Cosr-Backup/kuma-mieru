@@ -26,7 +26,7 @@
     "lint": "oxlint --type-aware --type-check --deny-warnings",
     "lint:fix": "oxlint --fix && oxfmt",
     "test": "bun test",
-    "generate": "([ -f ../../packages/core/dist/index.js ] || bun run --cwd ../../packages/core build) && bun scripts/generate-config.ts && bun scripts/generate-image-domains.ts && bun scripts/banner.ts",
+    "generate": "([ -f ../../packages/core/dist/index.js ] || bun run --cwd ../../packages/core build) && bun run --cwd ../../packages/theme build && bun scripts/generate-config.ts && bun scripts/generate-image-domains.ts && bun scripts/banner.ts",
     "generate:config": "bun scripts/generate-config.ts",
     "generate:domains": "bun scripts/generate-image-domains.ts",
     "generate:banner": "bun scripts/banner.ts"
@@ -63,7 +63,7 @@
     "expressive-code": "^0.44.4",
     "framer-motion": "^15.0.3",
     "hono": "^5.0.3",
-    "intl-messageformat": "^12.2.2",
+    "intl-messageformat": "^13.0.0",
     "json5": "^2.2.3",
     "lucide-react": "^1.94.0",
     "lz-string": "^1.5.0",
